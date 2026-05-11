@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جميع الحسابات - روابط مباشرة</title>
+    <style>
+        :root {
+            --insta-gradient: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            --bg: #000000;
+            --card-bg: #1a1a1a;
+            --text: #ffffff;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        header {
+            background: var(--insta-gradient);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(220, 39, 67, 0.3);
+        }
+        h1 { margin: 0; font-size: 22px; }
+        .search-box {
+            width: 90%;
+            max-width: 500px;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            background: #111;
+            color: #fff;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .card {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid #222;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .card:hover { border-color: #e6683c; transform: scale(1.03); }
+        .name { font-weight: bold; font-size: 14px; margin-bottom: 5px; color: #fff; height: 40px; overflow: hidden; }
+        .user { font-size: 11px; color: #888; margin-bottom: 10px; display: block; }
+        .btns { display: flex; flex-direction: column; gap: 5px; }
+        .btn {
+            text-decoration: none;
+            color: #fff;
+            font-size: 12px;
+            padding: 8px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .btn-insta { background: var(--insta-gradient); }
+        .btn-link { background: #333; font-size: 10px; }
+        .counter { margin-bottom: 10px; font-size: 14px; color: #aaa; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>قائمة الحسابات الكاملة</h1>
+</header>
+
+<div class="counter" id="countText">جاري تحميل الحسابات...</div>
+<input type="text" id="search" class="search-box" placeholder="ابحث عن اسم أو يوزر..." onkeyup="filter()">
+
+<div class="container" id="list"></div>
+
+<script>
+    // جميع البيانات المستخرجة من قائمتك بدون استثناء
+    const accounts = [
+        {n: "𝕭", u: "__bvsmvlv._.elsvyed__0"},
+        {n: "بًسِمًلَهّ آلَسِيَدٍ'❣️", u: "bvsbosvvv___"},
+        {n: "𝓡𝓸𝔃𝔂", u: "rozan_mazen77"},
+        {n: "Nour Sarhan", u: "nour_sarhann"},
+        {n: "نُور يَاقُوت", u: "nourhegazy22"},
+        {n: "Malak Nour", u: "malaknour_1"},
+        {n: "Nour Mohsen", u: "nour_mohsenn1"},
+        {n: "Habiba Eleraqi", u: "habibaeleraqi"},
+        {n: "𝓗𝒶𝒷𝒾𝒷𝒶🌬️", u: "habiba_waleed_.__"},
+        {n: "farah", u: "farahmohamedd___"},
+        {n: "jory__osama", u: "its_jory"},
+        {n: "zozo🤎", u: "zena_elatla"},
+        {n: "غِـنَـىَ", u: "ghena__rezk_"},
+        {n: "𝐉'", u: "idk_junjun"},
+        {n: "Maya Sakr", u: "_maya_sakr"},
+        {n: "Retag Ezz", u: "its_gogo133"},
+        {n: "J|M", u: ".jody_mohammed.", l: "https://ngl.link/jody.mohamed"},
+        {n: "Jana s2yed", u: "ganasayd334"},
+        {n: "𝐑𝐞𝐭𝐚💞", u: "retag__elsayed"},
+        {n: "yasminhissen", u: "yasmiin.husseiin"},
+        {n: "هَمسهَ", u: "hamsashrief_"},
+        {n: "نُوْرَانْ✨", u: "nouran_elsadany"},
+        {n: "♋", u: "mariiam__elsayed11", l: "https://ngl.link/mariommaa28076"},
+        {n: "جّوٌمًآنِآ", u: "priv_juju122"},
+        {n: "𝐑\"", u: "retaj_elshaerr"},
+        {n: "LELA🌟", u: "lela_m.f"},
+        {n: "Hana\"", u: "hana_hany3600"},
+        {n: "Rama Usama", u: "ramaa_usamaa"},
+        {n: "Lojyn Eslam", u: "lojyneslam2011"},
+        {n: "Fatma Elbelicy", u: "fatmabelicy"},
+        {n: "RM", u: "remas_eldanoon"},
+        {n: "Serina Mohamed", u: "serinagamal2010"},
+        {n: "NEMO", u: "raneem_bakryy"},
+        {n: "_rahma.mohamed.79", u: "_rahma.mohamed.79"},
+        {n: "Rahma Ismail", u: "rahma__ismaill"},
+        {n: "Menna Mohamed", u: "mennv________"},
+        {n: "✨Mariam Wael♥️", u: "mariamwael563"},
+        {n: "Janat Tamer", u: "el_j_a_n_a_t_o"},
+        {n: "𝑱𝒂𝒏𝑶𝒐💗", u: "jojo_m7hamed"},
+        {n: "Nada Tamer", u: "nada_tamer87"},
+        {n: "Jana Mohamed", u: "jana__mohamedd2007"},
+        {n: "Jana Fawzy", u: "jana_fawzy28"},
+        {n: "مـ|𝐌", u: "mawada__ashraf._"},
+        {n: "privv__jeee", u: "privv__jeee"},
+        {n: "Maryam Yasser", u: "maryoma___yasser"},
+        {n: "𝓸𝓼𝓱𝓪👑", u: "_shrou_kk"},
+        {n: "Om Eslam", u: "omeslam6874"},
+        {n: "𝑹", u: "retag_walid"},
+        {n: "𝓢𝓐𝓛𝓞𝓜𝓐\"\"👸🏻", u: "salma_elsadat12"},
+        {n: "𝓡𝓐𝓓𝓦𝓐🌸", u: "radwa_y_ma7ran"},
+        {n: "𝚂𝙷𝙰𝙷𝙳𝙰𝙷𝙼𝙴𝙳.", u: "shahdahmed___0"},
+        {n: "Sara Mohamed", u: "sara____elsayaad"},
+        {n: "Maryoooma", u: "maryam__mohamed231"},
+        {n: "𝑲", u: "kenzi_mahmud", l: "https://ngl.link/kenzi_mahmud22865"},
+        {n: "jasman_ramdan_", u: "jasman_ramdan_"},
+        {n: "هَـاجَـر طَـارِقـ", u: "_hagartarekk"},
+        {n: "нαfsα🍒", u: "hafsamohammed876"},
+        {n: "𝓢𝓸𝓾👸🏻💎", u: "esraa__adell__"},
+        {n: "💘", u: "sama__elserwy"},
+        {n: "💎", u: "mv_.sv"},
+        {n: "Mariam🎀", u: "ashour__133_"},
+        {n: "deer", u: "ganaa_3li"},
+        {n: "𝑹𝑶𝑶𝑲𝑨👸", u: "rokaaa_a7mad"},
+        {n: "𝑺𝒉𝒂𝒉𝒅 𝑨𝒉𝒎𝒆𝒅", u: "urfavv_shahoda"},
+        {n: "𝙅𝙖𝙣𝙖", u: "jana__mohamedd189"},
+        {n: "زيۡــنۭــبۧ", u: "nanayasserr"},
+        {n: "أَسْمَاء✨", u: "asmaa.alaa117"},
+        {n: "Jomana Elsadat", u: "jomana_elsadat"},
+        {n: "𝑻𝒂𝒍𝒂🦋✨", u: "itz_tola10"},
+        {n: "ℍ𝔸ℕ𝔼ℕ🧚💜", u: "haanen_n1"},
+        {n: "Rewun Mohamed", u: "roomamohamed__"},
+        {n: "R’", u: "rahma_mahmoud1r"},
+        {n: "Halaazzam 11", u: "halaazzam_22"},
+        {n: "Donia Hossam", u: "donia_hosam11"},
+        {n: "Malook💎", u: "_malak_fawzy_1"},
+        {n: "𝙼𝚊𝚕𝚊𝚔🪸'", u: "mvlvkkk._.2"},
+        {n: "AYOOYA 🌷", u: "aya__asaad"},
+        {n: "مــنـ👸🏻ـه", u: "menna.amr112"},
+        {n: "Salma Mohamed", u: "salomaa_mohamedali"},
+        {n: "Gana Ghareb", u: "ganna.jnh"},
+        {n: "RanaMohamed ♡", u: "rana.mohamed_77", l: "https://ngl.link/rana.mohamad77"},
+        {n: "ℋ", u: "hager_elkh0uly", l: "https://snapchat.com/t/Mz4PLkqY"},
+        {n: "Habiba Heseen", u: "habob_mo"},
+        {n: "jana 🎀🐆", u: "jana_7ossam_1"},
+        {n: "آلاء", u: "iii_alaaaaaaa"},
+        {n: "عائشه", u: "aysharakha__"},
+        {n: "hanin.elshalaly", u: "hanin.elshalaly"},
+        {n: "Sara Mohamed", u: "sara__mohamed__.23"},
+        {n: "Hagar Ibrahim", u: "37_hager_ibrahim"},
+        {n: "𝑴", u: "mvlvkk________"},
+        {n: "ℛ", u: "ret.ajaaa"},
+        {n: "𝓡𝓲𝓽𝓪𝓰", u: "rettaaggg"},
+        {n: "L💋", u: "logyin_ehab"},
+        {n: "Raghad Shereeda", u: "raghad_shereeda"},
+        {n: "Samar __ homaid", u: "samar__homaid"},
+        {n: "🗡", u: "nadaaelalfy"},
+        {n: "𝓗.", u: "hana__mo7ameddd"},
+        {n: "J🪬", u: "janjon_tarik_"},
+        {n: "﮼رحمه", u: "_rahmayousef"},
+        {n: "𝓗𝓪𝓷𝓮𝓮𝓷 𝓐𝔀𝓪𝓭", u: "haneenmohamed1942"},
+        {n: "Jomana Azzam", u: "gomana.azzam.9"},
+        {n: "🧸", u: "7biba_hossam"},
+        {n: "💋", u: "g_a_n_n_a__.48"},
+        {n: "𝓜", u: "masa__kassem"},
+        {n: "👸🏻", u: "halla_hessen"},
+        {n: "Nora Yaser", u: "noura_y_mohamed"},
+        {n: "🫦𝓐𝓱𝓸𝓭𝓪", u: "x_3hd_eslam_x"},
+        {n: "M|E❣️", u: "mennaelsadat0", l: "https://ngl.link/mennaelsadat0"},
+        {n: "jana elazaby", u: "jana_elezaby1"},
+        {n: "حــبّــيــّبّــه👸🏻", u: "habiba_ahmed899_"},
+        {n: "𝓙𝓪𝓷𝓪💋'", u: "jana_khaled1.6"},
+        {n: "Haneen Ayman", u: "haneen_ayman.h", l: "https://www.tiktok.com/@h890104"},
+        {n: "janjon", u: "janaahmad028"},
+        {n: "Hmsa Ahmed", u: "hmsa_ahmed_"},
+        {n: "Habiba Nofal", u: "habibaanofal"},
+        {n: "مــاري", u: "marihan."},
+        {n: "A”", u: "aseel.samra_1"},
+        {n: "𝓡𝓸𝓭𝔂 🦢💞", u: "rody_elayouty"},
+        {n: "logyyyy🥰", u: "logy._.sameh1"},
+        {n: "Sogod Mustafa", u: "sagoda_mustafa"},
+        {n: "𝓙𝓪𝓷𝓪", u: "janaa__elnagar1"},
+        {n: "Alaa Ahmed", u: "alaa_ahmedd116"},
+        {n: "رَوان", u: "rawann_mahmmoud"},
+        {n: "MIRA", u: "mira_youssef_8"},
+        {n: "𝕛𝕠𝕦𝕣𝕪", u: "jouryselmy"},
+        {n: "❤️", u: "hala__amrrr2"},
+        {n: "Mariam Sameh", u: "mariam_sameh232"},
+        {n: "نُور", u: "nourfawzi18"},
+        {n: "jana yasser", u: "jaana_yasseer", l: "https://ngl.link/janooo15253"},
+        {n: "Moka Medo", u: "mvlvk_mohameddd"},
+        {n: "🫀", u: "gana_lux_"},
+        {n: ". شذى", u: "shaza._._1"},
+        {n: "𓆩♡𓆪", u: "nadineahhmed__"},
+        {n: "Hana abdelazeem", u: "hana_abdelazeemm"},
+        {n: "logy", u: "lojy_yasser927"},
+        {n: "𝘓𝘢𝓶𝘢", u: "lama.hameddd"},
+        {n: "Kokyyy", u: "kokyy3210"},
+        {n: "Nada💗", u: "nadamo7med9m"},
+        {n: "Retaa⛺👑", u: "retaa._mohamed"},
+        {n: "🕊", u: "jana_elyasser", l: "https://ngl.link/janooo15253"},
+        {n: "marioma__amr", u: "marioma__amr"},
+        {n: "𝐑", u: "rahoma_148"},
+        {n: "Menna🐾", u: "menna_mohsen000"},
+        {n: "Mariam hashish", u: "7ashisha", l: "http://tiktok.com/@mariam_hashish"},
+        {n: "𝑀𝑎𝑦𝑎𝑎𝑑𝑎 𝑑𝑤𝑟𝑖𝑑𝑎𝑟", u: "mayaada_dweidar", l: "https://twet.link/mayadadweidar"},
+        {n: "Shahd Ali", u: "shahd.aali_"},
+        {n: "لُوچِي", u: "lojymohamed_2"},
+        {n: "Malak elsaed", u: "malak_elsaed15"},
+        {n: ".😍𝑹𝒆𝒕𝒂𝒂", u: "retag.eldmiry"},
+        {n: "Rana♡", u: "rana_mohamed7777"},
+        {n: "Dana❣️", u: "danamohamed480"},
+        {n: "Jana Awad", u: "jana.awad111"},
+        {n: "ᵏᵒᵏʸʸ", u: "malak_elsaka27"},
+        {n: "Amiraa", u: "amira_ahmad.1", l: "https://ngl.link/amira_ahmad.1"},
+        {n: "Jana Ahmed", u: "janaahmed3432"},
+        {n: "Rodyy💕", u: "r_od_inaa"},
+        {n: "𝑀𝑎𝑙𝑎𝑘", u: "malakelshamy__1"},
+        {n: "Gannah waked", u: "gannah_waked"},
+        {n: "Jana😍", u: "jana_ahmed1466"},
+        {n: "𝑱𝒂𝒏𝒂", u: "janatarek7030"},
+        {n: "!janasalh", u: "janjooonnnn"},
+        {n: "Jana Abu Elatta", u: "janaabuelatta99"},
+        {n: "جَـنَّة", u: "gannamohamed_2"},
+        {n: "Jana EzzEldin", u: "jana_ezz_eldin_29"},
+        {n: "Nana💋🎀", u: "nada_ali_9872"},
+        {n: "𝔇𝔦𝔡𝔞🌸", u: "nada_elsayedtt"},
+        {n: "Mariam", u: "mariam_a_hakeem"},
+        {n: "نُورّيِنً", u: "n_o_r_e_e_n_z"},
+        {n: "𝕵", u: "judy_elzayat1", l: "https://snapchat.com/t/gGeMHRev"},
+        {n: "Malak Amr", u: "_malak_amr0"},
+        {n: "👸🏻'", u: "favv_maloka", l: "https://ngl.link/malakadel87427"},
+        {n: "جُومَانَا", u: "jomana_dahroug"},
+        {n: "Hana Ahmed", u: "hana_ahmedddd0"},
+        {n: "Á🫧", u: "beroo_mohammed1_"},
+        {n: "𝓙'🪬", u: "jumana_ahmed_67"},
+        {n: "👸🏻", u: "naden_mosta.fa"},
+        {n: "Farah Shady", u: "farah_shady_1"},
+        {n: "روانہ", u: "rewan111111"},
+        {n: "\"soska\"", u: "llsalma_hassanll"},
+        {n: "𝓜𝓞𝓚𝓐", u: "emman__same7"},
+        {n: "🦢", u: "farah.muuhamedd"},
+        {n: "shezoo 🎀", u: "shaza_elnagdy", l: "https://www.snapchat.com/add/shaza3860"},
+        {n: "👸🏻", u: "halola_moh"},
+        {n: "Salma", u: "salma.sameh.1865"},
+        {n: "Gehad Gebriel", u: "gehadgebreil"},
+        {n: "hanouuna__prv", u: "hanouuna__prv"},
+        {n: "𝐑𝐄𝐍𝐀𝐃", u: "renad_bkeer"},
+        {n: "💋Mariam mohabb", u: "maro__312"},
+        {n: "Jihad Khaled", u: "jihad__khaled29"},
+        {n: "مَــ𓂀ــرْيَم", u: "iwantmarryaman.______"},
+        {n: "مًلَکْ", u: "malak_wael555"},
+        {n: "Lele nada", u: "lele_nadaa"},
+        {n: "ℯ𝓂𝒶🫦", u: "eman_.hammad1"},
+        {n: "𝐋𝐚𝐲𝐚𝐧", u: "x_layan._.x"},
+        {n: "𝓗", u: "ham0sa_"},
+        {n: "Farida Elsharkawy", u: "faridaelsharkawyy"},
+        {n: "دُودُو🤍", u: "dodo_ososs"},
+        {n: "نٓ", u: "nourr.moataz1"},
+        {n: "نَـــدَّى🌟", u: "nada.a.zaky"},
+        {n: "Farida Attef", u: "faridaattef"},
+        {n: "Gloria Fady", u: "lola.fady"},
+        {n: "sara eid", u: "sara_ellraaiess"},
+        {n: "Rawan", u: "rawaanebrahem"},
+        {n: "𝗙𝗮𝗿𝗮𝗵", u: "farah_ayman36"},
+        {n: "〽️", u: "_mariamm_aymann"},
+        {n: "AYA", u: "ayaosam2"},
+        {n: "Rukaiya", u: "rukaiya_yahiea"},
+        {n: "salmatarek", u: "salmaa_tareek"},
+        {n: "Arwa Elshawa", u: "arwa_elshvwv78"},
+        {n: "Hanan Eldesoky", u: "hananeldesokyy21"},
+        {n: "𝔐", u: "ii___mariamm"},
+        {n: "gana hany", u: "gana_elshabany"},
+        {n: "Jomana Ahmed", u: "privv_jojo213", l: "https://aqa.link/privv_jojo21392689"},
+        {n: "J", u: "janaa_yasser._"},
+        {n: "Ⓜ️", u: "malakkk3448"},
+        {n: "Sara Mohamed", u: "ssarra", l: "https://481742926109539.sarhne.com"},
+        {n: "چنًهـ🪬", u: "ganna_elshamy12"},
+        {n: "چَانَا 💋", u: "jana_hammad23"},
+        {n: "چَـــنَــى", u: "jana__ma7moud1"},
+        {n: "آيَة مُصْطَفَى", u: "aya.mustafaaaaaa"},
+        {n: "Lojy elseman", u: "lojyelseman11"},
+        {n: "Menna Henawy", u: "menna_henawy"},
+        {n: "Salma Abdelhamed", u: "salma_abdelhamed.7"},
+        {n: "R🦢.", u: "rodyyjrr"},
+        {n: "Jowiria Elnagar", u: "jowiria.elnagar.7"},
+        {n: "Haya Elbasyouny", u: "haya_elbasyouny"},
+        {n: "🌟", u: "malak_3li_mo7amed"},
+        {n: "〆 مـلگ", u: "malak_.amgad"},
+        {n: "Hana Mohamed", u: "hana_moohamedd_"},
+        {n: "Jana Ahmad", u: "janjoka"},
+        {n: "Manasa Dawood", u: "manasa_dawood"},
+        {n: "Malak Ahmed", u: "ithink_malakkk"},
+        {n: "Rok Ashour", u: "roka_ashour988"},
+        {n: "﹆", u: "rokaa_el.mahroky"},
+        {n: "ℛℯ𝓃𝒶𝒹🪩", u: "renadtamer67"},
+        {n: "Mimoo", u: "maryam_alii13"},
+        {n: "𝑹𝒐𝒅𝒊𝒏𝒂🎀", u: "rodinahamed_"},
+        {n: ".💋𝐍𝐨𝐧𝐚", u: "hana_mahran0"},
+        {n: "⭐", u: "mxxmalak"},
+        {n: "Arwa🩷", u: "arwa__3mr"},
+        {n: "S💘", u: "sara_saberr"},
+        {n: "ℳ", u: "mayar.osamaa_", l: "https://snapchat.com/t/oieivE5N"},
+        {n: "Remo💅🏻", u: "remas_eldesoky0"},
+        {n: "Retaj", u: "retaj_yasser100"},
+        {n: "𝑆𝐻𝑅𝑂𝑈𝐾", u: "shrouk_dawood"},
+        {n: "لولي♡", u: "crybaby_alia"},
+        {n: "𝒟𝒶𝓇𝓮𝓮𝓃\"", u: "dareen_ahmed30"},
+        {n: "𝑵𝑶𝑵𝑨💋", u: "hanna_hani31"},
+        {n: "Jojj", u: "ii__jojaa"},
+        {n: "retag✨", u: "retaj_m7med"},
+        {n: "𝓙α𝓝α🤪", u: "stvrgirl.jana.0"},
+        {n: "🍒𝐴𝑠𝑒𝑙", u: "asevl_walid"},
+        {n: "ج", u: "3_jo_ma_na_"},
+        {n: "Kenzy Mohamed", u: "kenzymohamed3411"},
+        {n: "rahmaaa_eid", u: "rahmaaa_eid"},
+        {n: "🫶🏻", u: "x__0_sh_a__x"},
+        {n: "🧛🏻‍♀️", u: "basbosa_sss"},
+        {n: "Retaj Fayad", u: "retajfayad"},
+        {n: "🤍.", u: "mmaarriiaamm92"},
+        {n: "Alaa", u: "alaa_nasr80"},
+        {n: "Judy Emad", u: "judy__emad"},
+        {n: "🧸", u: "neroooo_0"},
+        {n: "MASA", u: "_masa0101"},
+        {n: "Mayan Elessawy", u: "mayona_elessawy"},
+        {n: "Haloulaa💋", u: "priv_hala_khaled"},
+        {n: "𝐃𝐎𝐃𝐘🤎", u: "x_do7a_elkliny_x"},
+        {n: "Hanen Tarek", u: "hvnen_tarek"},
+        {n: "Nariman Helal", u: "nany.weal_"},
+        {n: "Mai Abdelzaher", u: "maioi_aboulenen"},
+        {n: "卍نيہمو٭彡", u: "nadosha__454"},
+        {n: "Haneen🪽", u: "haneensalem00"},
+        {n: "مَرْيَم❣️", u: "mariam_elmasry____"},
+        {n: "Logy Wael", u: "logy_wael_"},
+        {n: ".❣️ٖ", u: "moriiiiii_31.8"},
+        {n: "Malak", u: "ox_malk.3nany_xo"},
+        {n: "𝐵", u: "bosy__mohamed"},
+        {n: "𝐌𝐚𝐥𝐚𝐤 𝐬𝐚𝐚𝐝 💎", u: "malakm_mohamed2008"},
+        {n: "Hana haitham 🥀", u: "hanaghonem10"},
+        {n: "stvrgirl_nadosha__a", u: "stvrgirl_nadosha__a"},
+        {n: "malak Soliman 🌎", u: "maloka_2875"},
+        {n: "Maso ramy", u: "remass__ramyyy"},
+        {n: "Joudy Ahmed", u: "joudy.ahmed107"},
+        {n: "MALAK", u: "malak_hassan567"},
+        {n: "ه‍ـــيـِـا", u: "haya_ahmed589"},
+        {n: "💎", u: "remozz_11"},
+        {n: "𝓛𝓪𝓻𝓪 ♡.", u: "llara_tamim"},
+        {n: "𝐿𝓎𝓊𝓁𝓎😍", u: "lyuly"},
+        {n: "مَلك", u: "malak__gamal"},
+        {n: "Judy Ahmed", u: "judyyaahmedd__"},
+        {n: "Lobi dobi", u: "aypari_bonu22"},
+        {n: "privado1525_", u: "privado1525_"},
+        {n: "Dimitri Gogia", u: "nittentt"},
+        {n: "li16.3", u: "li16.3"},
+        {n: "sadeen", u: "cclloosseedd4555"},
+        {n: "Lucas Pereira", u: "lucaspereira5340"},
+        {n: "sabar_i331", u: "sabar_i331"},
+        {n: "aly", u: "aly.ahmed09"},
+        {n: "noysafx", u: "noysafx"},
+        {n: "Yash Dimri", u: "dimri_yash03"}
+    ];
+
+    const listDiv = document.getElementById('list');
+    const countText = document.getElementById('countText');
+
+    function render(data) {
+        listDiv.innerHTML = '';
+        data.forEach(acc => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            
+            let extraBtn = acc.l ? `<a href="${acc.l}" target="_blank" class="btn btn-link">رابط خارجي</a>` : '';
+            
+            card.innerHTML = `
+                <div class="name">${acc.n}</div>
+                <div class="user">@${acc.u}</div>
+                <div class="btns">
+                    <a href="instagram://user?username=${acc.u}" class="btn btn-insta" onclick="openWeb('${acc.u}')">فتح إنستجرام</a>
+                    ${extraBtn}
+                </div>
+            `;
+            listDiv.appendChild(card);
+        });
+        countText.innerText = `عدد الحسابات الكلي: ${data.length}`;
+    }
+
+    function openWeb(user) {
+        setTimeout(() => {
+            window.location.href = "https://instagram.com/" + user;
+        }, 500);
+    }
+
+    function filter() {
+        const query = document.getElementById('search').value.toLowerCase();
+        const filtered = accounts.filter(a => a.n.toLowerCase().includes(query) || a.u.toLowerCase().includes(query));
+        render(filtered);
+    }
+
+    // عرض الكل عند التشغيل
+    render(accounts);
+</script>
+
+</body>
+</html>
